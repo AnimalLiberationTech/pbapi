@@ -11,17 +11,17 @@
     "cdk": "cdk"
   },
   "devDependencies": {
-    "@types/jest": "^26.0.10",
-    "@types/node": "10.17.27",
-    "jest": "^30.2.0",
-    "ts-jest": "^29.4.6",
-    "aws-cdk": "2.22.0",
-    "ts-node": "^9.0.0",
-    "typescript": "~3.9.7"
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "aws-cdk": "^2.1149.0",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.189.1",
-    "constructs": "^10.0.0",
-    "source-map-support": "^0.5.16"
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1",
+    "source-map-support": "^0.5.21"
   }
 }
