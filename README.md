@@ -148,6 +148,44 @@ uv run python db_backup.py cleanup --env $ENV_NAME --keep 10
 - `--message`, `-m`: Migration message (required for `create` action)
 - `--no-backup`: Skip backup before migration
 
+## BigQuery Adapter
+
+The BigQuery adapter uses Application Default Credentials (ADC) and a BigQuery
+dataset. It creates the adapter's tables and schema when `create_table` is called;
+it does not run the PostgreSQL Alembic migrations.
+
+1. Create or select a Google Cloud project, enable the BigQuery API, and create a
+   dataset:
+   ```shell
+   export GOOGLE_CLOUD_PROJECT="your-gcp-project"
+   export BIGQUERY_DATASET="pbapi"
+   gcloud services enable bigquery.googleapis.com --project="$GOOGLE_CLOUD_PROJECT"
+   bq --location=US mk --dataset "$GOOGLE_CLOUD_PROJECT:$BIGQUERY_DATASET"
+   ```
+2. Authenticate locally with ADC:
+   ```shell
+   gcloud auth application-default login
+   ```
+   For deployed workloads, use an attached service account or Workload Identity
+   instead of a downloaded service-account key. Grant the identity
+   `roles/bigquery.jobUser` on the project and `roles/bigquery.dataEditor` on
+   the dataset.
+3. Initialize the adapter and create a table:
+   ```python
+   from src.adapters.db.bigquery import BigQueryAdapter
+   from src.schemas.common import TableName
+
+   adapter = BigQueryAdapter(logger).use_db("pbapi")
+   adapter.create_table(TableName.USER)
+   adapter.use_table(TableName.USER)
+   ```
+
+`BIGQUERY_DATASET` is required by `init_db_session`; `GOOGLE_CLOUD_PROJECT` is
+optional when the Google client can infer the project from ADC. Table names and
+relational column definitions are managed by the adapter. BigQuery does not
+enforce primary keys; the adapter uses `MERGE` for ID-based inserts and upserts,
+so avoid concurrent writes to the same ID.
+
 ## Testing
 
 Run tests using `pytest`:
